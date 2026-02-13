@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Валентинка 💖</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffe6f0;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow: hidden;
+}
+
+h1 {
+  color: #ff2e63;
+  font-size: 3em;
+  font-weight: bold;
+  margin-top: 30px;
+}
+
+img {
+  max-width: 90%;
+  border-radius: 15px;
+  margin-top: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+button {
+  background: #ff4d6d;
+  border: none;
+  color: white;
+  font-size: 1.4em;
+  padding: 14px 28px;
+  margin: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.5s;
+  position: relative;
+  z-index: 10;
+}
+
+button:hover {
+  background: #ff2e63;
+  transform: scale(1.05);
+}
+
+button.hidden {
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+#buttons {
+  position: relative;
+  z-index: 10;
+}
+
+#overlay {
+  display: none;
+  position: fixed;
+  top:0; left:0; width:100%; height:100%;
+  background: rgba(0,0,0,0.9);
+  z-index: 1000;
+  transition: 0.5s;
+}
+
+#modal {
+  display: none;
+  position: fixed;
+  top:50%; left:50%;
+  transform: translate(-50%, -50%);
+  background:white;
+  padding:30px 40px;
+  border-radius:20px;
+  font-size:1.5em;
+  color:#ff2e63;
+  text-align:center;
+  z-index:1001;
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+
+#maybeBtn {
+  display: none;
+  background: #ff7b9c;
+  margin-top: 20px;
+}
+
+.heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 5;
+  animation-name: floatUp;
+  animation-timing-function: linear;
+}
+
+@keyframes floatUp {
+  0% {transform: translateY(100vh);}
+  100% {transform: translateY(-50px);}
+}
+</style>
+</head>
+<body>
+
+<!-- Сцена 1: вступ -->
+<div id="intro">
+  <h1>Эта валентинка для тебя 💖</h1>
+  <img src="https://i.pinimg.com/originals/1a/13/31/1a1331b90c69ee3a12de2a23d2d7ecc4.gif" alt="Valentine">
+  <br>
+  <button id="openBtn">Открыть</button>
+</div>
+
+<!-- Сцена 2: перша валентинка -->
+<div id="mainValentine" style="display:none;">
+  <h1 id="title">Ти станешь моей Валентинкой? 💗</h1>
+  <img id="askImage" src="https://mayz.love/assets/be-my-valentine/default-yes.gif" alt="Be my Valentine">
+  <div id="buttons">
+    <button id="yesBtn">Да 💖</button>
+    <button id="noBtn">Нет 😢</button>
+  </div>
+</div>
+
+<!-- Фінальна сцена -->
+<div id="finalScene" style="display:none;">
+  <h1 id="finalTitle">Люблю тебя от луны и обратно 💖</h1>
+  <img id="finalImage" src="https://mayz.love/assets/be-my-valentine/default-ask.gif" alt="Valentine">
+</div>
+
+<!-- Модалка -->
+<div id="overlay"></div>
+<div id="modal">
+  <div id="modalText">Я все равно люблю тебя 💖</div>
+  <button id="maybeBtn">Может передумаешь 🥺?</button>
+</div>
+
+<script>
+const intro = document.getElementById("intro");
+const openBtn = document.getElementById("openBtn");
+
+const main = document.getElementById("mainValentine");
+const yes = document.getElementById("yesBtn");
+const no = document.getElementById("noBtn");
+
+const finalScene = document.getElementById("finalScene");
+
+const overlay = document.getElementById("overlay");
+const modal = document.getElementById("modal");
+const maybeBtn = document.getElementById("maybeBtn");
+
+let noClickCount = 0;
+let heartsInterval;
+
+// Відкриття сцени 2
+openBtn.onclick = () => {
+  intro.style.display="none";
+  main.style.display="block";
+};
+
+// Сердечки (тільки фінальна сцена)
+function createHeart() {
+  const emojis = ["🩷","💖","💗"];
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.style.left = Math.random()*window.innerWidth + "px";
+  const size = 20 + Math.random()*50;
+  heart.style.fontSize = size + "px";
+  heart.style.opacity = 0.3 + Math.random()*0.7;
+  heart.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  heart.style.animationDuration = (4 + Math.random()*4) + "s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),7000);
+}
+
+// Кнопка Да у сцені 2
+yes.onclick = () => {
+  main.style.display="none";
+  finalScene.style.display="block";
+
+  if(!heartsInterval){
+    heartsInterval = setInterval(createHeart,200);
+  }
+};
+
+// Кнопка Нет
+no.onclick = () => {
+  noClickCount++;
+  
+  // Зменшення кнопки Да
+  yes.style.transform = `scale(${1 - 0.35*noClickCount})`;
+
+  const maxY = window.innerHeight - no.offsetHeight - 10; // нижня межа не за екран
+  const maxX = window.innerWidth - no.offsetWidth - 20;
+
+  if(noClickCount <= 2){
+    let randX = Math.floor(Math.random() * maxX);
+    let randY = Math.floor(Math.random() * maxY);
+
+    const yesRect = yes.getBoundingClientRect();
+    if(randX < yesRect.right && randX + no.offsetWidth > yesRect.left &&
+       randY < yesRect.bottom && randY + no.offsetHeight > yesRect.top){
+      randX = yesRect.right + 20;
+      randY = yesRect.top;
+    }
+
+    no.style.position="absolute";
+    no.style.left = randX + "px";
+    no.style.top = randY + "px";
+  } else {
+    // третє натискання
+    no.style.display="none";
+    yes.style.display="none";
+
+    overlay.style.display="block";
+    modal.style.display="block";
+    maybeBtn.style.display="none";
+
+    setTimeout(()=>maybeBtn.style.display="inline-block", 2000);
+  }
+};
+
+// Кнопка "Может передумаешь"
+maybeBtn.onclick = () => {
+  modal.style.display="none";
+  overlay.style.display="none";
+
+  main.style.display="block"; // сцена 2
+  yes.style.display="inline-block"; // лишня лише кнопка Да
+  no.style.display="none";
+
+  yes.style.transform = "scale(1)";
+  noClickCount = 0;
+};
+</script>
+</body>
+</html>
